@@ -1,0 +1,154 @@
+body {
+  background-size: cover;
+  margin: 0;
+  padding: 0;
+  font-family: 'Arial', sans-serif;
+}
+
+.App {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Common styling for all cards */
+.pot-container {
+  text-align: center;
+  padding-bottom: 25px;
+}
+
+.cards-container {
+  text-align: center;
+}
+
+.card {
+  width: 100px;
+  height: 150px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+}
+
+.cards {
+  display: flex;
+  gap: 10px;
+}
+
+.card-info {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.community-cards-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  gap: 10px;
+  /* Add gap between community cards */
+}
+
+.user-cards-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Player 1's Cards (Left) */
+.player1-cards-container,
+.user-cards-container,
+.player2-cards-container {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  /* Set to column */
+  margin-top: 20px;
+}
+
+.player-cards-container {
+  display: flex;
+  justify-content: space-around;
+}
+
+.player1-cards,
+.user-cards,
+.player2-cards {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  /* Set to column */
+  align-items: center;
+  /* Center align items */
+  gap: 10px;
+  /* Add gap between player cards */
+  padding-top: 35px;
+  padding-right: 55px;
+  padding-bottom: 20px;
+  /* Adjust padding */
+}
+
+.card {
+  flex: 0 0 auto;
+}
+
+/* Additional styling for card info */
+.card-info-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.suit.diamond,
+.suit.heart {
+  color: red;
+}
+
+.suit.club,
+.suit.spade {
+  color: black;
+}
+
+/* Styling for card suits */
+.suit::before {
+  font-size: 24px;
+  margin-top: -24px;
+}
+
+/*
+.diamond::before {
+  content: "\22C4";
+  color: red;
+}
+
+.heart::before {
+  content: "♥";
+  color: red;
+}
+
+.club::before {
+  content: "♣";
+  color: black;
+}
+
+.spade::before {
+  content: "♠";
+  color: black;
+*/
+
+button {
+    margin: 5px;
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #4CAF50;
+  }
+
+  button:hover {
+    background-color: #45a049;
+  }
