@@ -35,6 +35,18 @@ class Deck {
 }
 
 
+class Pot{
+    constructor(){
+    this.potamount = 0;}
+
+    addToPot(amount) {
+        this.potamount += amount;
+    }
+
+
+}
+
+
 class Community extends Deck {
     constructor(){
         super(); // Calls the constructor of the parent class (Deck)
@@ -58,7 +70,7 @@ class Community extends Deck {
         console.log(this.commdict);
         return this.commdict; // Return the array containing the flopped cards
     }
-
+    
     turn(){
         console.log(this.commdict);
         if (!Array.isArray(this.commdict)) {
@@ -89,20 +101,37 @@ class Community extends Deck {
 
 class Player{
 
-        constructor(name){
+        constructor(name, pot){
         this.name = name;
         this.hand = [];
         this.action = false
+        this.chips = 500;
+        this.pot = pot;
+        this.moneyElement = document.getElementById(`player${id}-money`);
     }
+
+    updateChipsDisplay() {
+        this.moneyElement.textContent = this.chips;
+    }
+    
 
     receiveCards(cards) {
         this.hand.push(...cards); // Add received cards to the player's hand
     }
 
-    bet(){
-
-        this.action = true
-
+    bet(amount){
+        if(amount <= this.chips && amount > 0){
+            // Deduct the bet amount from the player's chips
+            this.chips -= amount;
+            this.action = true;
+            console.log(`${this.name} bets ${amount} chips.`);
+            this.pot.addToPot(amount);
+            updatePotDisplay(this.pot.potamount);
+            this.updateChipsDisplay();
+            
+        } else {
+            console.log(`${this.name} cannot bet ${amount} chips. Insufficient funds or invalid bet amount.`);
+        }
     }
 
     fold(){
@@ -163,8 +192,6 @@ class Round extends Community {
 }
 
 
-
-
 window.onload = function() {
 
     initializeGame();
@@ -216,11 +243,11 @@ function getSuitSymbol(suit) {
 }
 
 
-
+let newPot = new Pot();
 let deck = new Deck();
-let player1 = new Player("Player 1");
-let player2 = new Player("Player 2");
-let player3 = new Player("Player 3");
+let player1 = new Player("Player 1", newPot);
+let player2 = new Player("Player 2", newPot);
+let player3 = new Player("Player 3", newPot);
 
 // Deal initial cards to each player
 const numCardsToDeal = 5; // You can adjust the number of cards dealt
@@ -228,13 +255,14 @@ player1.receiveCards(deck.dealInitialCards(numCardsToDeal));
 player2.receiveCards(deck.dealInitialCards(numCardsToDeal));
 player3.receiveCards(deck.dealInitialCards(numCardsToDeal));
 
-player1.bet();
-player2.bet();
-player3.bet();
-
 // Display each player's hand
 console.log(player1.hand);
 console.log(player2.hand);
 console.log(player3.hand);
-let round = new Round(); // Create a new instance of Round
-round.turn(); 
+function updatePotDisplay(amount) {
+    document.getElementById('pot').textContent = amount; // Update the pot display
+}
+
+player1.bet(300);
+console.log(newPot.potamount);
+console.log(player1.chips)
