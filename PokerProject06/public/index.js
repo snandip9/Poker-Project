@@ -1,168 +1,240 @@
-document.addEventListener("DOMContentLoaded", function () {
-    let pot = 0;
-    let player1Money = 200;
-    let player2Money = 200;
-    let userMoney = 200;
-    let communityCards = [];
-    let player1Cards = [];
-    let player1Suits = [];
-    let player2Cards = [];
-    let player2Suits = [];
-    let userCards = [];
-    let userSuits = [];
-    let dealerIndex = 0;
-    let currentPlayerIndex = 0;
-    let betAmount = 0;
+class Deck {
+    constructor(){
+        this.cards = [];
+        this.initializeDeck();
+    }
 
-    let suits = ["Hearts", "Diamonds", "Clubs", "Spades"];
-    let values = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-    let deck = [];
+    initializeDeck() {
+        let suits = ["Hearts", "Diamonds", "Clubs", "Spades"];
+        let values = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
-    for (let suit of suits) {
-        for (let value of values) {
-            deck.push({ value: value, suit: suit });
+        for (let suit of suits) {
+            for (let value of values) {
+                this.cards.push({ value: value, suit: suit });
+            }
         }
     }
 
-    function shuffleDeck(deck) {
-        for (let i = deck.length - 1; i > 0; i--) {
+    shuffleDeck() {
+        for (let i = this.cards.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [deck[i], deck[j]] = [deck[j], deck[i]];
+            [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
         }
     }
 
-    function getRandomSuit() {
-        const suits = ["heart", "diamond", "club", "spade"];
-        const randomIndex = Math.floor(Math.random() * suits.length);
-        return suits[randomIndex];
-    }
+    dealInitialCards(numCards) {
+        this.shuffleDeck();
+        const dealtCards = [];
 
-    function randomCard(deck) {
-        let index = Math.floor(Math.random() * deck.length);
-        return deck.splice(index, 1)[0];
-    }
-
-    function dealInitialCards() {
-        shuffleDeck(deck);
-
-        // Deal two cards to each player
-        player1Cards.push(randomCard(deck));
-        player1Suits.push(getRandomSuit());
-        player1Cards.push(randomCard(deck));
-        player1Suits.push(getRandomSuit());
-
-        player2Cards.push(randomCard(deck));
-        player2Suits.push(getRandomSuit());
-        player2Cards.push(randomCard(deck));
-        player2Suits.push(getRandomSuit());
-
-        userCards.push(randomCard(deck));
-        userSuits.push(getRandomSuit());
-        userCards.push(randomCard(deck));
-        userSuits.push(getRandomSuit());
-
-        // Deal five community cards
-        for (let i = 1; i <= 5; i++) {
-            const card = randomCard(deck);
-            const suit = getRandomSuit();
-            communityCards.push({ ...card, suit });
+        for (let i = 0; i < numCards; i++) {
+            dealtCards.push(this.cards.pop()); // Draw cards from the end of the deck
         }
 
-        // Update the players' cards and suits
-        updatePlayerCards("player1", player1Cards, player1Suits);
-        updatePlayerCards("user", userCards, userSuits);
-        updatePlayerCards("player2", player2Cards, player2Suits);
-        updateCommunityCards();
+        return dealtCards;
+    }
+}
 
-        document.getElementById('dealButton').removeEventListener('click', dealInitialCards);
+
+class Community extends Deck {
+    constructor(){
+        super(); // Calls the constructor of the parent class (Deck)
+        this.hand = []; // Initializes the hand for the Community
+        this.commdict = [];
     }
 
-    function updateCommunityCards() {
-        for (let i = 0; i < communityCards.length; i++) {
-            const cardElement = document.getElementById(`community-card-${i + 1}`);
+    dealCommunityCards(numCards){
+        const cardsToDeal = this.dealInitialCards(numCards); // Utilizes Deck's dealInitialCards method
 
-            if (cardElement) {
-                cardElement.classList.add("card", communityCards[i].suit);
-                cardElement.textContent = `${communityCards[i].value} ${getSuitSymbol(communityCards[i].suit)}`;
-            } else {
-                console.error(`Card element not found for community-card-${i + 1}`);
-            }
+        this.hand.push(...cardsToDeal); // Add dealt cards to the community's hand
+    }
+
+    flop() {
+        
+        let i = 0;
+        while (i < 3 && this.hand.length > 0) {
+            this.commdict.push(this.hand.pop()); // Move cards from hand to commdict
+            i++;
         }
+        console.log(this.commdict);
+        return this.commdict; // Return the array containing the flopped cards
     }
 
-
-    function getSuitSymbol(suit) {
-        switch (suit) {
-            case "heart":
-                return "\u2665";
-            case "diamond":
-                return "\u2666";
-            case "club":
-                return "\u2663";
-            case "spade":
-                return "\u2660";
-            default:
-                return "";
+    turn(){
+        console.log(this.commdict);
+        if (!Array.isArray(this.commdict)) {
+            console.error("Invalid commdict provided");
+            return; // Exit the method if commdict is not an array
         }
-    }
 
-    function updatePlayerCards(playerId, cards, suits) {
-        const playerContainer = document.querySelector(`.${playerId}-cards .cards`);
+        if (this.hand.length === 0) {
+            console.error("No cards in the hand to turn");
+            return; // Exit the method if there are no cards in the hand
+        }
 
-        if (playerContainer) {
-            const cardElements = playerContainer.getElementsByClassName("card");
-
-            for (let i = 0; i < cards.length; i++) {
-                const cardElement = cardElements[i];
-
-                if (cardElement) {
-                    const card = cards[i];
-                    const suit = suits[i];
-
-                    cardElement.classList.add("card", suit);
-                    cardElement.textContent = `${card.value} ${getSuitSymbol(suit)}`;
-                } else {
-                    console.error(`Card element not found for ${playerId}-card-${i + 1}`);
-                }
-            }
+        const turnedCard = this.hand.pop();
+        if (turnedCard) {
+            this.commdict.push(turnedCard);
+            console.log(this.commdict);
         } else {
-            console.error(`Player container not found for ${playerId}-cards`);
+            console.error("Failed to turn a card");
         }
     }
 
-    // Update the players' money
-    document.getElementById('player1-money').innerHTML = player1Money;
-    document.getElementById('player2-money').innerHTML = player2Money;
-    document.getElementById('user-money').innerHTML = userMoney;
-    document.getElementById('pot').innerHTML = pot;
 
-    document.getElementById('dealButton').addEventListener('click', dealInitialCards);
 
-    const betButton = document.getElementById('betButton');
-    const foldButton = document.getElementById('foldButton');
-    const checkButton = document.getElementById('checkButton');
 
-    betButton.disabled = true;
-    foldButton.disabled = true;
-    checkButton.disabled = true;
+}
 
-    function bet() {
-        console.log("Bet!");
+
+
+class Player{
+
+        constructor(name){
+        this.name = name;
+        this.hand = [];
+        this.action = false
     }
 
-    function fold() {
-        console.log("Fold!");
+    receiveCards(cards) {
+        this.hand.push(...cards); // Add received cards to the player's hand
     }
 
-    function check() {
-        console.log("Check!");
+    bet(){
+
+        this.action = true
+
     }
 
-    document.getElementById('dealButton').addEventListener('click', function () {
-        dealInitialCards();
-        betButton.disabled = false;
-        foldButton.disabled = false;
-        checkButton.disabled = false;
-    });
-});
+    fold(){
 
+        this.action = true
+
+    }
+
+    check(){
+
+        this.action = true
+
+    }
+
+    raise(){
+
+        this.action = true
+
+    }
+}
+
+
+class Round extends Community {
+    constructor() {
+        super();
+        this.roundnum = 1;
+        this.playernum = 0;
+        this.players = []; // You need to have an array to hold player objects
+    }
+
+    addPlayer(player) {
+        this.players.push(player);
+    }
+
+    checkPlayerAction() {
+        this.playernum = 0;
+
+        for (let player of this.players) {
+            if (player.action) {
+                this.playernum++;
+            }
+        }
+
+        if (this.playernum === this.players.length) {
+            this.roundnum++;
+            this.turn();
+        }
+
+        // You can add logic for different rounds here
+        if (this.roundnum === 2) {
+            // Logic for round 2
+        }
+
+        if (this.roundnum === 3) {
+            // Logic for round 3
+        }
+    }
+}
+
+
+
+
+window.onload = function() {
+
+    initializeGame();
+}
+
+
+function displayCommunityCards(commdict) {
+    for (let i = 0; i < commdict.length; i++) {
+        const cardElement = document.getElementById(`community-card-${i + 1}`);
+ 
+        if (!cardElement) {
+            console.error(`Card element with id community-card-${i + 1} not found`);
+            continue;
+        }
+ 
+        cardElement.textContent = `${commdict[i].value} ${getSuitSymbol(commdict[i].suit)}`;
+    }
+}
+
+function initializeGame() {
+    const community = new Community();
+    community.dealCommunityCards(5); // Deal initial cards
+    const commdict = community.flop(); // Flop cards
+    console.log(commdict);
+
+    // Call the function to update the HTML with the flopped community cards
+    displayCommunityCards(commdict);
+}
+
+
+
+
+
+
+
+function getSuitSymbol(suit) {
+    switch (suit) {
+        case "Hearts":
+            return "\u2665";
+        case "Diamonds":
+            return "\u2666";
+        case "Clubs":
+            return "\u2663";
+        case "Spades":
+            return "\u2660";
+        default:
+            return "";
+    }
+}
+
+
+
+let deck = new Deck();
+let player1 = new Player("Player 1");
+let player2 = new Player("Player 2");
+let player3 = new Player("Player 3");
+
+// Deal initial cards to each player
+const numCardsToDeal = 5; // You can adjust the number of cards dealt
+player1.receiveCards(deck.dealInitialCards(numCardsToDeal));
+player2.receiveCards(deck.dealInitialCards(numCardsToDeal));
+player3.receiveCards(deck.dealInitialCards(numCardsToDeal));
+
+player1.bet();
+player2.bet();
+player3.bet();
+
+// Display each player's hand
+console.log(player1.hand);
+console.log(player2.hand);
+console.log(player3.hand);
+let round = new Round(); // Create a new instance of Round
+round.turn(); 

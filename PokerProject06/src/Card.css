@@ -1,0 +1,85 @@
+/* src/Card.css */
+
+body {
+    background-size: cover;
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+}
+
+.App {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Common styling for all cards */
+.card {
+    width: 100px;
+    height: 150px;
+    border: 2px solid #333;
+    border-radius: 10px;
+    margin: 10px;
+    display: inline-block;
+    font-size: 18px;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Specific styling for suits */
+.diamond,
+.heart {
+    color: red;
+}
+
+.club,
+.spade {
+    color: black;
+}
+
+.community-cards-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    /* Adjust spacing as needed */
+}
+
+/* User's Cards (Bottom) */
+.user-cards-container {
+    display: flex;
+    justify-content: center;
+}
+
+/* Player 1's Cards (Left) */
+.player1-cards-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Player 2's Cards (Right) */
+.player2-cards-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.player-cards-container {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    /* Adjust spacing as needed */
+}
+
+.player1-cards,
+.user-cards,
+.player2-cards {
+    text-align: center;
+    margin: 0 20px;
+    /* Adjust spacing as needed */
+}
