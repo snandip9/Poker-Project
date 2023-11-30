@@ -81,17 +81,20 @@ class Player{
         this.action = false;
         this.chips = 500;
         this.pot = pot;
-        this.folded = fasle;
-        this.moneyElement = document.getElementById(`player${id}-money`);
+        this.folded = false;
+        const playerNumber = parseInt(name.split(' ')[1]);
+        this.moneyElement = document.getElementById(`player${playerNumber}-money`)
     }
 
     updateChipsDisplay() {
         this.moneyElement.textContent = this.chips;
     }
     
+    
 
     receiveCards(cards) {
         this.hand.push(...cards); // Add received cards to the player's hand
+        this.updateChipsDisplay();
     }
 
     bet(amount){
@@ -104,6 +107,7 @@ class Player{
             updatePotDisplay(this.pot.potamount);
             this.updateChipsDisplay();
             this.folded = false;
+            this.updateChipsDisplay();
             
         } else {
             console.log(`${this.name} cannot bet ${amount} chips. Insufficient funds or invalid bet amount.`);
@@ -200,7 +204,6 @@ function initializeGame() {
     displayCommunityCards(community.addCommunityCard());
     //river
     displayCommunityCards(community.addCommunityCard());
-
 }
 
 
@@ -223,6 +226,8 @@ function getSuitSymbol(suit) {
             return "";
     }
 }
+
+
 
 
 let newPot = new Pot();
@@ -248,3 +253,4 @@ function updatePotDisplay(amount) {
 player1.bet(300);
 console.log(newPot.potamount);
 console.log(player1.chips)
+
