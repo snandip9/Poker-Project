@@ -48,53 +48,27 @@ class Pot{
 
 
 class Community extends Deck {
-    constructor(){
-        super(); // Calls the constructor of the parent class (Deck)
-        this.hand = []; // Initializes the hand for the Community
-        this.commdict = [];
-    }
+    constructor() {
+        super();
+        this.communityCards = [];
+        this.count = 0;
+      }
 
-    dealCommunityCards(numCards){
-        const cardsToDeal = this.dealInitialCards(numCards); // Utilizes Deck's dealInitialCards method
-
-        this.hand.push(...cardsToDeal); // Add dealt cards to the community's hand
-    }
-
-    flop() {
-        
-        let i = 0;
-        while (i < 3 && this.hand.length > 0) {
-            this.commdict.push(this.hand.pop()); // Move cards from hand to commdict
-            i++;
+      addCommunityCard() {
+        if (this.count === 0) {
+            for (let i = 0; i < 3; i++) {
+              this.communityCards.push(this.cards.pop());
+            }
+            this.count++;
         }
-        console.log(this.commdict);
-        return this.commdict; // Return the array containing the flopped cards
-    }
-    
-    turn(){
-        console.log(this.commdict);
-        if (!Array.isArray(this.commdict)) {
-            console.error("Invalid commdict provided");
-            return; // Exit the method if commdict is not an array
-        }
-
-        if (this.hand.length === 0) {
-            console.error("No cards in the hand to turn");
-            return; // Exit the method if there are no cards in the hand
-        }
-
-        const turnedCard = this.hand.pop();
-        if (turnedCard) {
-            this.commdict.push(turnedCard);
-            console.log(this.commdict);
+        else if (this.count > 0 && this.count < 3) {
+          this.communityCards.push(this.cards.pop());
+          this.count++;
         } else {
-            console.error("Failed to turn a card");
+          console.log("All community cards already revealed.");
         }
-    }
-
-
-
-
+        return this.communityCards;
+      }
 }
 
 
@@ -217,13 +191,13 @@ function displayCommunityCards(commdict) {
 }
 
 function initializeGame() {
-    const community = new Community();
-    community.dealCommunityCards(5); // Deal initial cards
-    const commdict = community.flop(); // Flop cards
-    console.log(commdict);
-
+    let community = new Community();
+    let round = new Round(); // Create a new instance of Round
     // Call the function to update the HTML with the flopped community cards
-    displayCommunityCards(commdict);
+    displayCommunityCards(community.addCommunityCard());
+    displayCommunityCards(community.addCommunityCard());
+
+
 }
 
 
