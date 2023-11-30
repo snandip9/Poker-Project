@@ -194,9 +194,12 @@ function initializeGame() {
     let community = new Community();
     let round = new Round(); // Create a new instance of Round
     // Call the function to update the HTML with the flopped community cards
+    //flop
     displayCommunityCards(community.addCommunityCard());
+    //turn
     displayCommunityCards(community.addCommunityCard());
-
+    //river
+    displayCommunityCards(community.addCommunityCard());
 
 }
 
