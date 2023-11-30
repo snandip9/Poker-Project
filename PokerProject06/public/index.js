@@ -104,9 +104,10 @@ class Player{
         constructor(name, pot){
         this.name = name;
         this.hand = [];
-        this.action = false
+        this.action = false;
         this.chips = 500;
         this.pot = pot;
+        this.folded = fasle;
         this.moneyElement = document.getElementById(`player${id}-money`);
     }
 
@@ -128,6 +129,7 @@ class Player{
             this.pot.addToPot(amount);
             updatePotDisplay(this.pot.potamount);
             this.updateChipsDisplay();
+            this.folded = false;
             
         } else {
             console.log(`${this.name} cannot bet ${amount} chips. Insufficient funds or invalid bet amount.`);
@@ -137,18 +139,21 @@ class Player{
     fold(){
 
         this.action = true
+        this.folded = true
 
     }
 
     check(){
 
         this.action = true
+        this.folded = false
 
     }
 
     raise(){
 
         this.action = true
+        this.folded = false
 
     }
 }
