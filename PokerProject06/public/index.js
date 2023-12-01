@@ -1,3 +1,4 @@
+
 class Deck {
     constructor(){
         this.cards = [];
@@ -27,7 +28,7 @@ class Deck {
         const dealtCards = [];
 
         for (let i = 0; i < numCards; i++) {
-            dealtCards.push(this.cards.pop()); // Draw cards from the end of the deck
+            dealtCards.push(this.cards.pop()); 
         }
 
         return dealtCards;
@@ -53,6 +54,13 @@ class Community extends Deck {
         this.communityCards = [];
         this.count = 0;
       }
+
+      shuffleDeck() {
+        for (let i = this.communityCards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.communityCards[i], this.communityCards[j]] = [this.communityCards[j], this.communityCards[i]];
+        }
+    }
 
       addCommunityCard() {
         if (this.count === 0) {
@@ -82,6 +90,8 @@ class Player{
         this.chips = 500;
         this.pot = pot;
         this.folded = false;
+        this.actioncounter = 0;
+        this.betamount = 0;
         const playerNumber = parseInt(name.split(' ')[1]);
         this.moneyElement = document.getElementById(`player${playerNumber}-money`)
     }
@@ -93,21 +103,23 @@ class Player{
     
 
     receiveCards(cards) {
-        this.hand.push(...cards); // Add received cards to the player's hand
+        this.hand.push(...cards); 
         this.updateChipsDisplay();
     }
 
     bet(amount){
         if(amount <= this.chips && amount > 0){
-            // Deduct the bet amount from the player's chips
+            
             this.chips -= amount;
             this.action = true;
-            console.log(`${this.name} bets ${amount} chips.`);
             this.pot.addToPot(amount);
             updatePotDisplay(this.pot.potamount);
             this.updateChipsDisplay();
             this.folded = false;
+            this.betamount = amount;
             this.updateChipsDisplay();
+            this.actioncounter += 1
+            console.log(`player bets ${amount}`)
             
         } else {
             console.log(`${this.name} cannot bet ${amount} chips. Insufficient funds or invalid bet amount.`);
@@ -118,59 +130,40 @@ class Player{
 
         this.action = true
         this.folded = true
+        this.actioncounter +=1;
+        console.log("player has folded")
 
     }
 
     check(){
-
+        this.chips -= this.betamount;
         this.action = true
         this.folded = false
+        this.pot.addToPot(this.betamount);
+        updatePotDisplay(this.pot.potamount);
+        this.updateChipsDisplay();
+        this.actioncounter += 1
+        console.log("player has checked")
 
     }
 
-    raise(){
-
-        this.action = true
-        this.folded = false
-
-    }
-}
-
-
-class Round extends Community {
-    constructor() {
-        super();
-        this.roundnum = 1;
-        this.playernum = 0;
-        this.players = []; // You need to have an array to hold player objects
-    }
-
-    addPlayer(player) {
-        this.players.push(player);
-    }
-
-    checkPlayerAction() {
-        this.playernum = 0;
-
-        for (let player of this.players) {
-            if (player.action) {
-                this.playernum++;
-            }
+    raise(amount){
+        if((amount <= this.chips) && (amount > 0) && (amount > this.betamount)){
+            this.chips -= amount;
+            this.action = true;
+            console.log(`${this.name} raises ${amount} chips.`);
+            this.pot.addToPot(amount);
+            updatePotDisplay(this.pot.potamount);
+            this.updateChipsDisplay();
+            this.folded = false;
+            this.betamount = amount;
+            this.updateChipsDisplay();
+            this.actioncounter += 1
+        }
+        else{
+            console.error(`this ${amount} is less than the bet amount: ${this.betamount}`)
         }
 
-        if (this.playernum === this.players.length) {
-            this.roundnum++;
-            this.turn();
-        }
-
-        // You can add logic for different rounds here
-        if (this.roundnum === 2) {
-            // Logic for round 2
-        }
-
-        if (this.roundnum === 3) {
-            // Logic for round 3
-        }
     }
 }
 
@@ -182,7 +175,7 @@ window.onload = function() {
 
 
 function displayCommunityCards(commdict) {
-    for (let i = 0; i < commdict.length; i++) {
+    for (let i = 0; i < 3; i++) {
         const cardElement = document.getElementById(`community-card-${i + 1}`);
  
         if (!cardElement) {
@@ -194,22 +187,27 @@ function displayCommunityCards(commdict) {
     }
 }
 
-function initializeGame() {
-    let community = new Community();
-    let round = new Round(); // Create a new instance of Round
-    // Call the function to update the HTML with the flopped community cards
-    //flop
-    displayCommunityCards(community.addCommunityCard());
-    //turn
-    displayCommunityCards(community.addCommunityCard());
-    //river
-    displayCommunityCards(community.addCommunityCard());
+
+
+
+
+function displayPlayerCards(playerCards) {
+    for (let i = 0; i < playerCards.length; i++) {
+        const player1CardElement = document.getElementById(`player1-card-${i + 1}`);
+        player1CardElement.textContent = `${playerCards[i].value} ${getSuitSymbol(playerCards[i].suit)}`;
+      
+    }
 }
 
 
 
 
+function initializeGame() {
+    let community = new Community();
+    displayCommunityCards(community.addCommunityCard());
+    displayCommunityCards(community.addCommunityCard());
 
+}
 
 
 function getSuitSymbol(suit) {
@@ -229,6 +227,91 @@ function getSuitSymbol(suit) {
 
 
 
+const betButton = document.getElementById('betButton');
+const inputContainer = document.getElementById('inputContainer'); 
+
+document.addEventListener('DOMContentLoaded', function() {
+   
+    const betButton = document.getElementById('betButton');
+    const inputContainer = document.getElementById('inputContainer');
+
+    betButton.addEventListener('click', function() {
+            const inputField = document.createElement('input');
+            inputField.setAttribute('type', 'number');
+            inputField.setAttribute('placeholder', 'Enter bet amount');
+            
+          
+            const submitButton = document.createElement('button');
+            submitButton.textContent = 'Submit';
+        
+            
+            submitButton.addEventListener('click', function() {
+                const betAmount = parseInt(inputField.value);
+                player1.bet(betAmount);
+                inputContainer.removeChild(inputField); 
+                inputContainer.removeChild(submitButton); 
+            });
+        
+           
+            inputContainer.appendChild(inputField);
+            inputContainer.appendChild(submitButton);
+        });
+    });
+
+
+
+const raiseButton = document.getElementById('raiseButton');
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        const raiseButton = document.getElementById('raiseButton');
+        const inputContainer = document.getElementById('inputContainer');
+    
+        raiseButton.addEventListener('click', function() {
+                const inputField = document.createElement('input');
+                inputField.setAttribute('type', 'number');
+                inputField.setAttribute('placeholder', 'Enter bet amount');
+                
+               
+                const submitButton = document.createElement('button');
+                submitButton.textContent = 'Submit';
+            
+                
+                submitButton.addEventListener('click', function() {
+                    const betAmount = parseInt(inputField.value);
+                    player1.raise(betAmount);
+                    inputContainer.removeChild(inputField); 
+                    inputContainer.removeChild(submitButton); 
+                });
+            
+                
+                inputContainer.appendChild(inputField);
+                inputContainer.appendChild(submitButton);
+            });
+        });
+
+const otherButtons = document.querySelectorAll('button:not(#foldButton)');
+const foldButton = document.getElementById('foldButton');
+    document.addEventListener('DOMContentLoaded', function() {
+            const foldButton = document.getElementById('foldButton');
+            const inputContainer = document.getElementById('inputContainer');
+        
+            foldButton.addEventListener('click', function() {
+                player1.fold()
+                inputContainer.textContent = 'You have Folded';
+                inputContainer.style.color = 'red';
+                otherButtons.forEach(button => {
+                    button.disabled = true;});
+            });})
+
+const checkButton = document.getElementById('checkButton');
+    document.addEventListener('DOMContentLoaded', function() {
+    const checkButton = document.getElementById('checkButton');
+                
+    checkButton.addEventListener('click', function() {
+        player1.check()
+});})
+
+
 
 let newPot = new Pot();
 let deck = new Deck();
@@ -237,11 +320,11 @@ let player2 = new Player("Player 2", newPot);
 let player3 = new Player("Player 3", newPot);
 
 // Deal initial cards to each player
-const numCardsToDeal = 5; // You can adjust the number of cards dealt
+const numCardsToDeal = 2; // You can adjust the number of cards dealt
 player1.receiveCards(deck.dealInitialCards(numCardsToDeal));
 player2.receiveCards(deck.dealInitialCards(numCardsToDeal));
 player3.receiveCards(deck.dealInitialCards(numCardsToDeal));
-
+displayPlayerCards(player1.hand);
 // Display each player's hand
 console.log(player1.hand);
 console.log(player2.hand);
@@ -249,8 +332,4 @@ console.log(player3.hand);
 function updatePotDisplay(amount) {
     document.getElementById('pot').textContent = amount; // Update the pot display
 }
-
-player1.bet(300);
-console.log(newPot.potamount);
-console.log(player1.chips)
 

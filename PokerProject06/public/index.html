@@ -24,35 +24,36 @@
             </div>
 
             <div class="player-cards-container">
-                <div class="player1-cards">
-                    <div class="cards">
-                        <div class="card suit" id="player1-card-1"></div>
-                        <div class="card suit" id="player1-card-2"></div>
-                    </div>
-                    <div class="card-info">
-                        <div><b>Player 1's Cards</b></div>
-                        <div>Chips: $<span id="player1-money"></span></div>
-                    </div>
-                </div>
-
-                <div class="user-cards">
-                    <div class="cards">
-                        <div class="card suit" id="user-card-1"></div>
-                        <div class="card suit" id="user-card-2"></div>
-                    </div>
-                    <div class="card-info">
-                        <div><b>Your Cards</b></div>
-                        <div>Chips: $<span id="player2-money"></span></div>
-                    </div>
-                </div>
-
                 <div class="player2-cards">
                     <div class="cards">
                         <div class="card suit" id="player2-card-1"></div>
                         <div class="card suit" id="player2-card-2"></div>
                     </div>
                     <div class="card-info">
-                        <div><b>Player 2's Cards</b></div>
+                        <div><b>David</b></div>
+                        <div>Chips: $<span id="player2-money"></span></div>
+                    </div>
+                </div>
+
+                <div class="player1-cards">
+                    <div class="cards">
+                        <div class="card suit" id="player1-card-1"></div>
+                        <div class="card suit" id="player1-card-2"></div>
+                    </div>
+                    <div class="card-info">
+                        <div><b>Your Cards</b></div>
+                        <div>Chips: $<span id="player1-money"></span></div>
+                    </div>
+                </div>
+
+                <div class="player2-cards">
+                    <div class="cards">
+                        <div class="card suit" id="player3-card-1"></div>
+                        <div class="card suit" id="player3-card-2"></div>
+                    </div>
+                    <div class="card-info">
+                        <div><b>Amy
+                        </b></div>
                         <div>Chips: $<span id="player3-money"></span></div>
                     </div>
                 </div>
@@ -61,10 +62,14 @@
 
         <div>
             <button id="dealButton">Deal Cards</button>
-            <button id="betButton" onclick="bet()">Bet</button>
-            <button id="foldButton" onclick="fold()">Fold</button>
-            <button id="checkButton" onclick="check()">Check</button>
+            <button id="betButton">Bet</button>
+            <button id="raiseButton">Raise</button>
+            <button id="foldButton">Fold</button>
+            <button id="checkButton">Check</button>
         </div>
+    </div>
+    <div id="inputContainer">
+        <!-- This container will hold dynamically generated elements -->
     </div>
     <script src="index.js"></script>
 </body>
